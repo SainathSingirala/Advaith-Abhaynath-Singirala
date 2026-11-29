@@ -85,6 +85,10 @@
       background: var(--green);
       box-shadow: 0 0 12px rgba(136, 240, 193, .75);
     }
+    .online-dot.offline {
+      background: #ff9a9a;
+      box-shadow: 0 0 12px rgba(255, 154, 154, .55);
+    }
 
     .hero { padding: 38px 0 25px; text-align: center; }
     .hero .eyebrow {
@@ -358,7 +362,7 @@
         <div class="brand-kicker">The family arcade</div>
       </div>
     </div>
-    <div class="online-badge"><span class="online-dot" aria-hidden="true"></span><span id="leaderboard-mode">Saved on this device</span></div>
+    <div class="online-badge"><span class="online-dot" aria-hidden="true"></span><span id="leaderboard-mode">Checking leaderboard</span></div>
   </header>
 
   <main class="shell">
@@ -371,7 +375,7 @@
     <section class="panel player-setup" aria-label="Choose your player name">
       <div>
         <label class="player-label" for="player-name">Your driver name</label>
-        <p class="player-help">Choose a name for the leaderboard. It will be remembered on this browser.</p>
+        <p class="player-help">Choose a display name to show beside your score on the global leaderboard.</p>
       </div>
       <form class="player-form" id="player-form">
         <input class="player-input" id="player-name" name="player-name" type="text" maxlength="20" autocomplete="nickname" placeholder="Enter your name" required>
@@ -409,7 +413,7 @@
           <div class="eyebrow">Hall of fame</div>
           <h2 id="score-title" style="margin-top:7px">Global top drivers</h2>
           <p class="score-caption">Neon Highway · top scores from every player</p>
-          <div class="score-status" id="score-status" aria-live="polite">Scores save on this device. Connect the shared leaderboard to show everyone’s scores.</div>
+          <div class="score-status" id="score-status" aria-live="polite">Connect the shared leaderboard to save and show scores for every visitor.</div>
           <ol class="score-list" id="score-list"></ol>
         </section>
 
@@ -437,7 +441,6 @@
     const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
     const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
     const GAME_ID = "car-dash";
-    const LOCAL_SCORE_KEY = "singiralaArcadeScores";
 
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
@@ -451,15 +454,13 @@
     const playerForm = document.getElementById("player-form");
     const playerNameInput = document.getElementById("player-name");
     const playerStatus = document.getElementById("player-status");
-    const PLAYER_NAME_KEY = "singiralaArcadePlayerName";
-
-    let activePlayer = "";
-    let playerNameLoadError = "";
     try {
-      activePlayer = (localStorage.getItem(PLAYER_NAME_KEY) || "").trim();
+      localStorage.removeItem("singiralaArcadePlayerName");
+      localStorage.removeItem("singiralaArcadeScores");
     } catch (error) {
-      playerNameLoadError = error.message;
+      console.warn("Could not clear obsolete browser-only arcade data.", error);
     }
+    let activePlayer = "";
     let running = false;
     let playerLane = 1;
     let traffic = [];
@@ -467,7 +468,6 @@
     let elapsed = 0;
     let spawnTimer = 0;
     let passedCars = 0;
-    let steer = 0;
     let scoreWasSubmitted = false;
 
     const laneCenters = [130, 260, 390];
@@ -489,24 +489,6 @@
     function setPlayerStatus(message, kind) {
       playerStatus.textContent = message;
       playerStatus.className = "player-status" + (kind ? " " + kind : "");
-    }
-
-    function getLocalScores() {
-      const scores = JSON.parse(localStorage.getItem(LOCAL_SCORE_KEY) || "[]");
-      if (!Array.isArray(scores)) throw new Error("Saved scores are in an invalid format.");
-      return scores.filter((entry) => entry && entry.game === GAME_ID && Number.isInteger(entry.score));
-    }
-
-    function sortScores(scores) {
-      return scores.sort((a, b) => b.score - a.score || new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
-    }
-
-    function saveLocalScore(entry) {
-      const scores = getLocalScores();
-      scores.push(entry);
-      sortScores(scores);
-      localStorage.setItem(LOCAL_SCORE_KEY, JSON.stringify(scores.slice(0, 1000)));
-      return scores.slice(0, 10);
     }
 
     function renderScores(scores) {
@@ -630,7 +612,6 @@
       spawnTimer = 0;
       passedCars = 0;
       lastFrame = 0;
-      steer = 0;
       scoreWasSubmitted = false;
       runScore.textContent = "0";
       overlay.hidden = true;
@@ -642,7 +623,7 @@
       const finalScore = Math.floor(elapsed * 10 + passedCars * 25);
       runScore.textContent = finalScore.toLocaleString();
       overlayTitle.textContent = "Nice driving!";
-      overlayCopy.textContent = "You scored " + finalScore.toLocaleString() + ". Your run is being added to the global leaderboard.";
+      overlayCopy.textContent = "You scored " + finalScore.toLocaleString() + ". Checking the global leaderboard…";
       startButton.textContent = "Race again";
       overlay.hidden = false;
       if (finalScore > 0 && !scoreWasSubmitted) {
@@ -657,9 +638,6 @@
       lastFrame = timestamp;
       elapsed += delta;
       spawnTimer += delta;
-      if (steer && Math.random() < delta * 8) {
-        playerLane = Math.max(0, Math.min(2, playerLane + steer));
-      }
       if (spawnTimer > Math.max(.42, .95 - elapsed * .012)) {
         spawnTimer = 0;
         let lane = Math.floor(Math.random() * 3);
@@ -696,12 +674,8 @@
     async function loadScores() {
       scoreList.replaceChildren();
       if (!databaseConfigured()) {
-        try {
-          renderScores(sortScores(getLocalScores()).slice(0, 10));
-          setStatus("Browser-only scores. Connect Supabase to share the leaderboard with all visitors.", "");
-        } catch (error) {
-          setStatus("Could not load saved scores: " + error.message, "error");
-        }
+        renderScores([]);
+        setStatus("Shared leaderboard not connected. Scores cannot be saved for everyone yet.", "error");
         return;
       }
       setStatus("Loading shared scores…", "");
@@ -729,29 +703,9 @@
     }
 
     async function submitScore(score) {
-      const entry = {
-        player_name: activePlayer,
-        game: GAME_ID,
-        score: score,
-        created_at: new Date().toISOString()
-      };
-      let localScores = [];
-      let localSaveError = null;
-      try {
-        localScores = saveLocalScore(entry);
-      } catch (error) {
-        localSaveError = error;
-      }
-
       if (!databaseConfigured()) {
-        if (localSaveError) {
-          setStatus("Could not save this score on the device: " + localSaveError.message, "error");
-          overlayCopy.textContent = "You scored " + score.toLocaleString() + ", but browser storage could not save it.";
-          return;
-        }
-        renderScores(localScores);
-        setStatus("Saved on this browser only. Connect Supabase to share scores with everyone.", "success");
-        overlayCopy.textContent = "You scored " + score.toLocaleString() + ". Your score is saved on this browser; connect the shared leaderboard to show it to other visitors.";
+        setStatus("Score not saved. Connect the shared leaderboard to save scores for everyone.", "error");
+        overlayCopy.textContent = "You scored " + score.toLocaleString() + ", but the global leaderboard is not connected yet.";
         return;
       }
 
@@ -775,16 +729,14 @@
         overlayCopy.textContent = "You scored " + score.toLocaleString() + ". Your score is on the global leaderboard.";
         await loadScores();
       } catch (error) {
-        const localMessage = localSaveError
-          ? " Browser backup also failed: " + localSaveError.message
-          : " Your score is saved only in this browser.";
-        setStatus(error.message + localMessage, "error");
-        if (!localSaveError) renderScores(localScores);
+        setStatus(error.message + " The score was not saved to the shared leaderboard.", "error");
         overlayCopy.textContent = "You scored " + score.toLocaleString() + ", but the shared leaderboard could not save the run.";
       }
     }
 
-    document.getElementById("leaderboard-mode").textContent = databaseConfigured() ? "Shared scores" : "Saved on this device";
+    const leaderboardAvailable = databaseConfigured();
+    document.getElementById("leaderboard-mode").textContent = leaderboardAvailable ? "Global leaderboard" : "Leaderboard setup needed";
+    document.querySelector(".online-dot").classList.toggle("offline", !leaderboardAvailable);
     playerForm.addEventListener("submit", (event) => {
       event.preventDefault();
       if (running) {
@@ -800,16 +752,14 @@
       }
       activePlayer = name;
       document.getElementById("active-player").textContent = activePlayer;
-      try {
-        localStorage.setItem(PLAYER_NAME_KEY, activePlayer);
-        setPlayerStatus("Ready, " + activePlayer + "! Your name is saved on this browser.", "");
-      } catch (error) {
-        setPlayerStatus("Name selected for this session, but could not be remembered: " + error.message, "error");
-      }
+      setPlayerStatus(databaseConfigured()
+        ? "Ready, " + activePlayer + "! Your name will appear with your global scores."
+        : "Ready, " + activePlayer + ". The name is for this session; connect Supabase to save scores globally.", "");
     });
     startButton.addEventListener("click", startGame);
 
     document.addEventListener("keydown", (event) => {
+      if (event.repeat) return;
       if (event.key === "ArrowLeft" || event.key.toLowerCase() === "a") {
         event.preventDefault();
         steerBy(-1);
@@ -818,30 +768,12 @@
         steerBy(1);
       }
     });
-    document.addEventListener("keyup", (event) => {
-      if (event.key.toLowerCase() === "a" || event.key.toLowerCase() === "d") steer = 0;
-    });
     document.querySelectorAll(".touch-control").forEach((button) => {
       const direction = Number(button.dataset.direction);
-      button.addEventListener("pointerdown", (event) => {
-        event.preventDefault();
-        steer = direction;
-        steerBy(direction);
-      });
-      ["pointerup", "pointercancel", "pointerleave"].forEach((eventName) => {
-        button.addEventListener(eventName, () => { steer = 0; });
-      });
+      button.addEventListener("click", () => steerBy(direction));
     });
 
-    if (activePlayer) {
-      playerNameInput.value = activePlayer;
-      document.getElementById("active-player").textContent = activePlayer;
-      setPlayerStatus("Welcome back, " + activePlayer + ". Your name is saved on this browser.", "");
-    } else if (playerNameLoadError) {
-      setPlayerStatus("Could not restore a saved name: " + playerNameLoadError, "error");
-    } else {
-      document.getElementById("active-player").textContent = "Choose a name";
-    }
+    document.getElementById("active-player").textContent = "Choose a name";
 
     paint(0);
     loadScores();

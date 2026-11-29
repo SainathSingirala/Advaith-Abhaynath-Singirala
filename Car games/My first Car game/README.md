@@ -1,6 +1,6 @@
 # The Singirala Brothers Arcade
 
-A mobile-friendly car game for Advaith, Abhay, and friends. Each visitor chooses a display name; the game remembers that name in their browser. The global leaderboard can show the top 10 scores from all visitors when Supabase is configured.
+A mobile-friendly car game for Advaith, Abhay, and friends. Each visitor enters a display name for their current session. When Supabase is configured, everyone can see the same global top 10 scores.
 
 ## Shared leaderboard setup
 
@@ -14,7 +14,7 @@ The site is static, so scores cannot be shared between visitors until a database
 
 The anon/public key is designed for browser use. Never put a `service_role` key in this website. The SQL enables row-level security and allows anonymous visitors to read and submit scores for the `car-dash` game.
 
-Until Supabase is configured, names and scores are saved only in the visitor's browser. They will not appear on other devices or to other visitors.
+Until Supabase is configured, scores are not saved and cannot appear to other visitors. Names are kept only for the current page session and are not stored in the browser.
 
 ## Play on a phone
 
