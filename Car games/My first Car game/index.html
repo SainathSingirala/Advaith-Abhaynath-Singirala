@@ -758,7 +758,10 @@
     startButton.addEventListener("click", startGame);
 
     document.addEventListener("keydown", (event) => {
-      if (event.repeat) return;
+      const target = event.target;
+      const isTextEntry = target instanceof Element
+        && target.closest("input, textarea, select, [contenteditable='true']");
+      if (event.repeat || event.isComposing || isTextEntry) return;
       if (event.key === "ArrowLeft" || event.key.toLowerCase() === "a") {
         event.preventDefault();
         steerBy(-1);
