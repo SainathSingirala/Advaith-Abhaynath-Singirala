@@ -412,7 +412,7 @@
         <section class="panel scores-panel" aria-labelledby="score-title">
           <div class="eyebrow">Hall of fame</div>
           <h2 id="score-title" style="margin-top:7px">Global top drivers</h2>
-          <p class="score-caption">Neon Highway · top scores from every player</p>
+          <p class="score-caption">Neon Highway · global top 10, plus your entry when outside the list</p>
           <div class="score-status" id="score-status" aria-live="polite">Connect the shared leaderboard to save and show scores for every visitor.</div>
           <ol class="score-list" id="score-list"></ol>
         </section>
@@ -504,7 +504,8 @@
         row.className = "score-row";
         const rank = document.createElement("span");
         rank.className = "score-rank";
-        rank.textContent = String(index + 1).padStart(2, "0");
+        rank.textContent = entry.isCurrentPlayer ? "YOU" : String(index + 1).padStart(2, "0");
+        if (entry.isCurrentPlayer) rank.setAttribute("aria-label", "Your best score, outside the global top 10");
         const details = document.createElement("span");
         details.className = "score-details";
         const name = document.createElement("span");
@@ -694,10 +695,66 @@
         if (!response.ok) throw new Error("Scoreboard request failed (" + response.status + ").");
         const scores = await response.json();
         if (!Array.isArray(scores)) throw new Error("The scoreboard returned an unexpected response.");
+        if (activePlayer) {
+          const playerParams = new URLSearchParams({
+            select: "player_name,score,created_at",
+            game: "eq." + GAME_ID,
+            player_name: "eq." + activePlayer,
+            order: "score.desc,created_at.asc",
+            limit: "1"
+          });
+          const playerResponse = await fetch(SUPABASE_URL.replace(/\/$/, "") + "/rest/v1/game_scores?" + playerParams, {
+            headers: {
+              apikey: SUPABASE_ANON_KEY,
+              Authorization: "Bearer " + SUPABASE_ANON_KEY
+            }
+          });
+          if (!playerResponse.ok) throw new Error("Could not load your leaderboard entry (" + playerResponse.status + ").");
+          const playerScores = await playerResponse.json();
+          if (!Array.isArray(playerScores)) throw new Error("Your leaderboard entry returned an unexpected response.");
+          if (playerScores.length && !scores.some((entry) => entry.player_name === activePlayer)) {
+            scores.push({ ...playerScores[0], isCurrentPlayer: true });
+          }
+        }
         renderScores(scores);
-        setStatus("Global leaderboard · top 10 drivers", "success");
+        setStatus(scores.some((entry) => entry.isCurrentPlayer)
+          ? "Global top 10 · your entry is also shown."
+          : "Global leaderboard · top 10 drivers", "success");
       } catch (error) {
         setStatus(error.message + " Check the Supabase setup and network connection.", "error");
+      }
+    }
+
+    async function addPlayerEntry(name) {
+      const baseUrl = SUPABASE_URL.replace(/\/$/, "") + "/rest/v1/game_scores";
+      const headers = {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: "Bearer " + SUPABASE_ANON_KEY
+      };
+      const params = new URLSearchParams({
+        select: "player_name",
+        game: "eq." + GAME_ID,
+        player_name: "eq." + name,
+        limit: "1"
+      });
+      const existingResponse = await fetch(baseUrl + "?" + params, { headers });
+      if (!existingResponse.ok) throw new Error("Could not check the global player list (" + existingResponse.status + ").");
+      const existingEntries = await existingResponse.json();
+      if (!Array.isArray(existingEntries)) throw new Error("The global player list returned an unexpected response.");
+      if (existingEntries.length) return;
+
+      const response = await fetch(baseUrl, {
+        method: "POST",
+        headers: {
+          ...headers,
+          "Content-Type": "application/json",
+          Prefer: "return=minimal"
+        },
+        body: JSON.stringify({ player_name: name, game: GAME_ID, score: 0 })
+      });
+      if (!response.ok) {
+        const detail = await response.text();
+        throw new Error("Could not add your name (" + response.status + "). " + detail.slice(0, 180));
       }
     }
 
@@ -736,7 +793,7 @@
     const leaderboardAvailable = databaseConfigured();
     document.getElementById("leaderboard-mode").textContent = leaderboardAvailable ? "Global leaderboard" : "Leaderboard setup needed";
     document.querySelector(".online-dot").classList.toggle("offline", !leaderboardAvailable);
-    playerForm.addEventListener("submit", (event) => {
+    playerForm.addEventListener("submit", async (event) => {
       event.preventDefault();
       if (running) {
         playerNameInput.value = activePlayer;
@@ -751,9 +808,18 @@
       }
       activePlayer = name;
       document.getElementById("active-player").textContent = activePlayer;
-      setPlayerStatus(databaseConfigured()
-        ? "Ready, " + activePlayer + "! Your name will appear with your global scores."
-        : "Ready, " + activePlayer + ". The name is for this session; connect Supabase to save scores globally.", "");
+      if (!databaseConfigured()) {
+        setPlayerStatus("Ready, " + activePlayer + ". The name is for this session; connect Supabase to save scores globally.", "");
+        return;
+      }
+      setPlayerStatus("Adding " + activePlayer + " to the global players list…", "");
+      try {
+        await addPlayerEntry(activePlayer);
+        setPlayerStatus(activePlayer + " is listed globally. Play to improve your score.");
+        await loadScores();
+      } catch (error) {
+        setPlayerStatus("Could not add your name to the global players list. " + error.message, "error");
+      }
     });
     startButton.addEventListener("click", startGame);
 

@@ -4,9 +4,16 @@ create table if not exists public.game_scores (
   game text not null
     check (game = 'car-dash'),
   score integer not null
-    check (score between 1 and 10000000),
+    check (score between 0 and 10000000),
   created_at timestamptz not null default now()
 );
+
+alter table public.game_scores
+  drop constraint if exists game_scores_score_check;
+
+alter table public.game_scores
+  add constraint game_scores_score_check
+  check (score between 0 and 10000000);
 
 alter table public.game_scores
   drop constraint if exists game_scores_player_name_check;
@@ -36,7 +43,7 @@ create policy "Public can submit game scores"
     char_length(btrim(player_name)) between 1 and 20
     and player_name = btrim(player_name)
     and game = 'car-dash'
-    and score between 1 and 10000000
+    and score between 0 and 10000000
   );
 
 grant select, insert on public.game_scores to anon, authenticated;
