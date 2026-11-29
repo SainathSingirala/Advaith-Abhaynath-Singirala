@@ -1,25 +1,21 @@
-# The Singirala Arcade
+# The Singirala Brothers Arcade
 
-A polished, mobile-friendly arcade website for the Singirala brothers, Advaith and Abhay. It includes a playable car-dodging game, separate player tabs, and a shared top-10 leaderboard for each player.
+A mobile-friendly car game for Advaith, Abhay, and friends. Each visitor chooses a display name; the game remembers that name in their browser. The global leaderboard can show the top 10 scores from all visitors when Supabase is configured.
 
-Scores are saved in the current browser automatically. This works without setup, but browser-saved scores are not shared across devices or visitors.
+## Shared leaderboard setup
 
-## Set up the shared leaderboard
+The site is static, so scores cannot be shared between visitors until a database is connected.
 
 1. Create a project at [Supabase](https://supabase.com/).
-2. In the Supabase SQL Editor, run `supabase-setup.sql`.
-3. In the project API settings, copy the **Project URL** and the **anon/public key**.
-4. Open `index.html` and replace `YOUR_SUPABASE_PROJECT_URL` and `YOUR_SUPABASE_ANON_KEY` near the top of its script.
-5. Test the page from a local web server (for example, in this folder run `python -m http.server 8000`, then open `http://localhost:8000`).
+2. In its SQL Editor, run `supabase-setup.sql`. This also updates an existing `game_scores` table to allow player-entered names.
+3. In the Supabase API settings, copy the **Project URL** and the **anon/public key**.
+4. In `index.html`, replace `YOUR_SUPABASE_PROJECT_URL` and `YOUR_SUPABASE_ANON_KEY` with those values.
+5. Commit and push the update. The GitHub Pages workflow will publish it.
 
-The public anon key is intended for browser use. Never put a Supabase `service_role` key in this website. The SQL enables row-level security and only allows the two nicknames, Advaith and Abhay, and the `car-dash` game.
+The anon/public key is designed for browser use. Never put a `service_role` key in this website. The SQL enables row-level security and allows anonymous visitors to read and submit scores for the `car-dash` game.
 
-## Publish it
+Until Supabase is configured, names and scores are saved only in the visitor's browser. They will not appear on other devices or to other visitors.
 
-After connecting Supabase, publish this folder with a static web host such as Netlify, Cloudflare Pages, or GitHub Pages. These files are static; choose a host that can publish a plain HTML site. The website is not online until you complete this step and share its public URL. Without Supabase, the published game still works, but each visitor only sees scores saved in their own browser.
+## Play on a phone
 
-## Competition and privacy notes
-
-The shared board is public and accepts anonymous score submissions, so it is suitable for a casual family competition, not a cheat-proof tournament. Anyone can submit a score under either player name. For stricter competition, add server-side score verification and abuse controls before publishing.
-
-The full names entered in the page and scoreboard will be visible to anyone who can visit the public site. Consider using first names or nicknames if you prefer not to publish children's full names.
+Open the public arcade at <https://sainathsingirala.github.io/Advaith-Abhaynath-Singirala/>. Choose a driver name, tap **Save name**, and use the on-screen arrows to steer. Scores from the shared leaderboard are public. Anonymous scores are suitable for a casual competition, not a cheat-proof tournament.

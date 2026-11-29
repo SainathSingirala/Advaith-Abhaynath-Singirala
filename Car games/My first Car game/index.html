@@ -23,7 +23,7 @@
     * { box-sizing: border-box; }
 
     body {
-      min-width: 320px;
+      min-width: 0;
       min-height: 100vh;
       margin: 0;
       color: var(--ink);
@@ -126,28 +126,49 @@
     }
     .hero p { margin: 0; color: var(--muted); font-size: 15px; }
 
-    .player-tabs {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
+    .player-setup {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: center;
+      gap: 12px 18px;
+      max-width: 760px;
+      padding: 16px;
       margin: 26px auto 22px;
     }
-    .player-tab {
-      padding: 11px 18px;
+    .player-label { display: block; font-size: 13px; font-weight: 850; }
+    .player-help { margin: 5px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .player-form { display: flex; min-width: 0; gap: 8px; }
+    .player-input {
+      min-width: 0;
+      flex: 1;
+      padding: 10px 12px;
       border: 1px solid var(--line);
-      border-radius: 12px;
-      color: #b6c0d3;
-      background: rgba(255, 255, 255, .025);
-      cursor: pointer;
-      transition: border-color .2s, color .2s, background .2s, transform .2s;
-    }
-    .player-tab:hover { transform: translateY(-1px); }
-    .player-tab[aria-selected="true"] {
-      border-color: rgba(112, 220, 255, .55);
+      border-radius: 10px;
+      outline: none;
       color: var(--ink);
-      background: rgba(112, 220, 255, .11);
-      box-shadow: 0 0 22px rgba(112, 220, 255, .08);
+      background: rgba(8, 12, 20, .58);
+      font: inherit;
+      font-size: 13px;
     }
+    .player-input:focus { border-color: rgba(112, 220, 255, .7); }
+    .player-save {
+      padding: 10px 13px;
+      border: 1px solid rgba(112, 220, 255, .3);
+      border-radius: 10px;
+      color: var(--blue);
+      background: rgba(112, 220, 255, .09);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .player-status {
+      grid-column: 1 / -1;
+      min-height: 16px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .player-status.error { color: #ff9a9a; }
 
     .layout {
       display: grid;
@@ -259,7 +280,7 @@
     .score-list { display: grid; gap: 8px; padding: 0; margin: 0; list-style: none; }
     .score-row {
       display: grid;
-      grid-template-columns: 30px 1fr auto;
+      grid-template-columns: 30px minmax(0, 1fr) auto;
       align-items: center;
       gap: 10px;
       padding: 10px;
@@ -268,7 +289,10 @@
       background: rgba(255, 255, 255, .025);
     }
     .score-rank { color: #8794ab; font-size: 11px; font-weight: 800; }
+    .score-details { min-width: 0; }
+    .score-name { overflow-wrap: anywhere; color: #dce5f6; font-size: 12px; font-weight: 750; }
     .score-date { color: var(--muted); font-size: 10px; }
+    .score-details .score-date { display: block; margin-top: 3px; }
     .score-value { color: var(--blue); font-size: 14px; font-weight: 900; font-variant-numeric: tabular-nums; }
     .empty-score {
       padding: 18px 10px;
@@ -310,14 +334,14 @@
       .future-note { margin-top: 18px; }
     }
     @media (max-width: 520px) {
-      .shell { width: min(100% - 24px, 500px); }
+      .shell { width: min(calc(100% - 24px), 500px); }
       header { padding: 18px 0; }
       .online-badge { font-size: 0; padding: 10px; }
       .online-dot { width: 8px; height: 8px; }
       .hero { padding: 28px 0 13px; }
+      h1 { font-size: clamp(30px, 9vw, 42px); }
       .hero p { font-size: 13px; }
-      .player-tabs { gap: 7px; margin: 21px auto 17px; }
-      .player-tab { padding: 10px 11px; font-size: 12px; }
+      .player-setup { grid-template-columns: 1fr; gap: 10px; padding: 14px; margin: 18px auto; }
       .game-panel { padding: 12px; }
       .side-column { grid-template-columns: 1fr; }
       .touch-controls { display: flex; }
@@ -344,10 +368,17 @@
       <p>Two brothers. One arcade. Who takes the high score?</p>
     </section>
 
-    <div class="player-tabs" role="tablist" aria-label="Choose a player">
-      <button class="player-tab" id="tab-advaith" role="tab" aria-selected="true" aria-controls="player-scores" data-player="Advaith">Advaith</button>
-      <button class="player-tab" id="tab-abhay" role="tab" aria-selected="false" aria-controls="player-scores" data-player="Abhay">Abhay</button>
-    </div>
+    <section class="panel player-setup" aria-label="Choose your player name">
+      <div>
+        <label class="player-label" for="player-name">Your driver name</label>
+        <p class="player-help">Choose a name for the leaderboard. It will be remembered on this browser.</p>
+      </div>
+      <form class="player-form" id="player-form">
+        <input class="player-input" id="player-name" name="player-name" type="text" maxlength="20" autocomplete="nickname" placeholder="Enter your name" required>
+        <button class="player-save" type="submit">Save name</button>
+      </form>
+      <p class="player-status" id="player-status" role="status" aria-live="polite">Enter a name before starting your race.</p>
+    </section>
 
     <section class="layout" aria-label="Arcade games and scores">
       <article class="panel game-panel">
@@ -359,7 +390,7 @@
           <canvas id="game" width="520" height="600" aria-label="Car game. Use the left and right arrow keys to dodge traffic."></canvas>
           <div class="game-overlay" id="game-overlay">
             <div class="overlay-title" id="overlay-title">Ready, driver?</div>
-            <p class="overlay-copy" id="overlay-copy">Dodge the traffic for as long as you can. Use ← → or A / D to steer.</p>
+            <p class="overlay-copy" id="overlay-copy">Enter your name above, then dodge traffic using ← → or A / D. On a phone, use the steering buttons.</p>
             <button class="primary-button" id="start-button" type="button">Start driving</button>
           </div>
         </div>
@@ -374,11 +405,11 @@
       </article>
 
       <div class="side-column">
-        <section class="panel scores-panel" id="player-scores" role="tabpanel" aria-labelledby="tab-advaith">
+        <section class="panel scores-panel" aria-labelledby="score-title">
           <div class="eyebrow">Hall of fame</div>
-          <h2 id="score-title" style="margin-top:7px">Advaith's scores</h2>
-          <p class="score-caption">Neon Highway · top runs submitted for this player</p>
-          <div class="score-status" id="score-status" aria-live="polite">Scores save on this device. Set up shared scores to sync with other visitors.</div>
+          <h2 id="score-title" style="margin-top:7px">Global top drivers</h2>
+          <p class="score-caption">Neon Highway · top scores from every player</p>
+          <div class="score-status" id="score-status" aria-live="polite">Scores save on this device. Connect the shared leaderboard to show everyone’s scores.</div>
           <ol class="score-list" id="score-list"></ol>
         </section>
 
@@ -417,9 +448,18 @@
     const scoreStatus = document.getElementById("score-status");
     const scoreList = document.getElementById("score-list");
     const runScore = document.getElementById("run-score");
-    const tabs = Array.from(document.querySelectorAll(".player-tab"));
+    const playerForm = document.getElementById("player-form");
+    const playerNameInput = document.getElementById("player-name");
+    const playerStatus = document.getElementById("player-status");
+    const PLAYER_NAME_KEY = "singiralaArcadePlayerName";
 
-    let activePlayer = "Advaith";
+    let activePlayer = "";
+    let playerNameLoadError = "";
+    try {
+      activePlayer = (localStorage.getItem(PLAYER_NAME_KEY) || "").trim();
+    } catch (error) {
+      playerNameLoadError = error.message;
+    }
     let running = false;
     let playerLane = 1;
     let traffic = [];
@@ -446,12 +486,35 @@
       scoreStatus.className = "score-status" + (kind ? " " + kind : "");
     }
 
+    function setPlayerStatus(message, kind) {
+      playerStatus.textContent = message;
+      playerStatus.className = "player-status" + (kind ? " " + kind : "");
+    }
+
+    function getLocalScores() {
+      const scores = JSON.parse(localStorage.getItem(LOCAL_SCORE_KEY) || "[]");
+      if (!Array.isArray(scores)) throw new Error("Saved scores are in an invalid format.");
+      return scores.filter((entry) => entry && entry.game === GAME_ID && Number.isInteger(entry.score));
+    }
+
+    function sortScores(scores) {
+      return scores.sort((a, b) => b.score - a.score || new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
+    }
+
+    function saveLocalScore(entry) {
+      const scores = getLocalScores();
+      scores.push(entry);
+      sortScores(scores);
+      localStorage.setItem(LOCAL_SCORE_KEY, JSON.stringify(scores.slice(0, 1000)));
+      return scores.slice(0, 10);
+    }
+
     function renderScores(scores) {
       scoreList.replaceChildren();
       if (scores.length === 0) {
         const empty = document.createElement("li");
         empty.className = "empty-score";
-        empty.textContent = "No runs yet. Set the first high score!";
+        empty.textContent = "No scores yet. Be the first to set one!";
         scoreList.append(empty);
         return;
       }
@@ -461,16 +524,33 @@
         const rank = document.createElement("span");
         rank.className = "score-rank";
         rank.textContent = String(index + 1).padStart(2, "0");
+        const details = document.createElement("span");
+        details.className = "score-details";
+        const name = document.createElement("span");
+        name.className = "score-name";
+        name.textContent = entry.player_name;
         const date = document.createElement("span");
         date.className = "score-date";
         const parsedDate = new Date(entry.created_at);
-        date.textContent = Number.isNaN(parsedDate.getTime()) ? "Neon Highway" : parsedDate.toLocaleDateString();
+        date.textContent = Number.isNaN(parsedDate.getTime()) ? "" : parsedDate.toLocaleDateString();
+        details.append(name, date);
         const value = document.createElement("span");
         value.className = "score-value";
         value.textContent = Number(entry.score).toLocaleString();
-        row.append(rank, date, value);
+        row.append(rank, details, value);
         scoreList.append(row);
       });
+    }
+
+    function drawRoundedRect(x, y, width, height, radius) {
+      const corner = Math.min(radius, width / 2, height / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + corner, y);
+      ctx.arcTo(x + width, y, x + width, y + height, corner);
+      ctx.arcTo(x + width, y + height, x, y + height, corner);
+      ctx.arcTo(x, y + height, x, y, corner);
+      ctx.arcTo(x, y, x + width, y, corner);
+      ctx.closePath();
     }
 
     function drawCar(x, y, color, isPlayer) {
@@ -479,20 +559,16 @@
       ctx.save();
       ctx.translate(x - width / 2, y - height / 2);
       ctx.fillStyle = "rgba(0, 0, 0, .32)";
-      ctx.beginPath();
-      ctx.roundRect(3, 5, width, height, 12);
+      drawRoundedRect(3, 5, width, height, 12);
       ctx.fill();
       ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.roundRect(0, 0, width, height, 12);
+      drawRoundedRect(0, 0, width, height, 12);
       ctx.fill();
       ctx.fillStyle = isPlayer ? "#dff9ff" : "rgba(255,255,255,.55)";
-      ctx.beginPath();
-      ctx.roundRect(7, 12, width - 14, 23, 7);
+      drawRoundedRect(7, 12, width - 14, 23, 7);
       ctx.fill();
       ctx.fillStyle = isPlayer ? "#173040" : "rgba(20,25,34,.72)";
-      ctx.beginPath();
-      ctx.roundRect(8, 41, width - 16, 16, 5);
+      drawRoundedRect(8, 41, width - 16, 16, 5);
       ctx.fill();
       ctx.fillStyle = isPlayer ? "#fff5b0" : "#ffeff0";
       ctx.fillRect(5, 5, 8, 4);
@@ -542,6 +618,11 @@
     }
 
     function startGame() {
+      if (!activePlayer) {
+        setPlayerStatus("Enter and save your name before starting a race.", "error");
+        playerNameInput.focus();
+        return;
+      }
       running = true;
       playerLane = 1;
       traffic = [];
@@ -561,7 +642,7 @@
       const finalScore = Math.floor(elapsed * 10 + passedCars * 25);
       runScore.textContent = finalScore.toLocaleString();
       overlayTitle.textContent = "Nice driving!";
-      overlayCopy.textContent = "You scored " + finalScore.toLocaleString() + ". Your run is being added to " + activePlayer + "'s shared scores.";
+      overlayCopy.textContent = "You scored " + finalScore.toLocaleString() + ". Your run is being added to the global leaderboard.";
       startButton.textContent = "Race again";
       overlay.hidden = false;
       if (finalScore > 0 && !scoreWasSubmitted) {
@@ -616,14 +697,8 @@
       scoreList.replaceChildren();
       if (!databaseConfigured()) {
         try {
-          const stored = JSON.parse(localStorage.getItem(LOCAL_SCORE_KEY) || "[]");
-          if (!Array.isArray(stored)) throw new Error("Saved scores are in an invalid format.");
-          const scores = stored
-            .filter((entry) => entry.player_name === activePlayer && entry.game === GAME_ID && Number.isInteger(entry.score))
-            .sort((a, b) => b.score - a.score || new Date(a.created_at).getTime() - new Date(b.created_at).getTime())
-            .slice(0, 10);
-          renderScores(scores);
-          setStatus("Saved on this browser · " + activePlayer + ". Set up Supabase to share scores with other visitors.", "success");
+          renderScores(sortScores(getLocalScores()).slice(0, 10));
+          setStatus("Browser-only scores. Connect Supabase to share the leaderboard with all visitors.", "");
         } catch (error) {
           setStatus("Could not load saved scores: " + error.message, "error");
         }
@@ -633,7 +708,6 @@
       const params = new URLSearchParams({
         select: "player_name,score,created_at",
         game: "eq." + GAME_ID,
-        player_name: "eq." + activePlayer,
         order: "score.desc,created_at.asc",
         limit: "10"
       });
@@ -648,35 +722,40 @@
         const scores = await response.json();
         if (!Array.isArray(scores)) throw new Error("The scoreboard returned an unexpected response.");
         renderScores(scores);
-        setStatus("Shared scores · " + activePlayer, "success");
+        setStatus("Global leaderboard · top 10 drivers", "success");
       } catch (error) {
         setStatus(error.message + " Check the Supabase setup and network connection.", "error");
       }
     }
 
     async function submitScore(score) {
+      const entry = {
+        player_name: activePlayer,
+        game: GAME_ID,
+        score: score,
+        created_at: new Date().toISOString()
+      };
+      let localScores = [];
+      let localSaveError = null;
+      try {
+        localScores = saveLocalScore(entry);
+      } catch (error) {
+        localSaveError = error;
+      }
+
       if (!databaseConfigured()) {
-        try {
-          const stored = JSON.parse(localStorage.getItem(LOCAL_SCORE_KEY) || "[]");
-          if (!Array.isArray(stored)) throw new Error("Saved scores are in an invalid format.");
-          stored.push({
-            player_name: activePlayer,
-            game: GAME_ID,
-            score: score,
-            created_at: new Date().toISOString()
-          });
-          stored.sort((a, b) => b.score - a.score || new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
-          localStorage.setItem(LOCAL_SCORE_KEY, JSON.stringify(stored.slice(0, 1000)));
-          setStatus("Score saved on this browser for " + activePlayer + ".", "success");
-          overlayCopy.textContent = "You scored " + score.toLocaleString() + ". This score is saved on this browser; connect Supabase to share it with other visitors.";
-          renderScores(stored.filter((entry) => entry.player_name === activePlayer && entry.game === GAME_ID).slice(0, 10));
-        } catch (error) {
-          setStatus("Could not save your score on this browser: " + error.message, "error");
-          overlayCopy.textContent = "You scored " + score.toLocaleString() + ", but the browser could not save it.";
+        if (localSaveError) {
+          setStatus("Could not save this score on the device: " + localSaveError.message, "error");
+          overlayCopy.textContent = "You scored " + score.toLocaleString() + ", but browser storage could not save it.";
+          return;
         }
+        renderScores(localScores);
+        setStatus("Saved on this browser only. Connect Supabase to share scores with everyone.", "success");
+        overlayCopy.textContent = "You scored " + score.toLocaleString() + ". Your score is saved on this browser; connect the shared leaderboard to show it to other visitors.";
         return;
       }
-      setStatus("Submitting your run…", "");
+
+      setStatus("Submitting your run to the global leaderboard…", "");
       try {
         const response = await fetch(SUPABASE_URL.replace(/\/$/, "") + "/rest/v1/game_scores", {
           method: "POST",
@@ -690,49 +769,45 @@
         });
         if (!response.ok) {
           const detail = await response.text();
-          throw new Error("Could not save score (" + response.status + "). " + detail.slice(0, 180));
+          throw new Error("Could not submit score (" + response.status + "). " + detail.slice(0, 180));
         }
-        setStatus("Score saved to " + activePlayer + "'s shared leaderboard.", "success");
-        loadScores();
+        setStatus("Score saved to the global leaderboard.", "success");
+        overlayCopy.textContent = "You scored " + score.toLocaleString() + ". Your score is on the global leaderboard.";
+        await loadScores();
       } catch (error) {
-        setStatus(error.message + " Your run is visible above but was not saved.", "error");
+        const localMessage = localSaveError
+          ? " Browser backup also failed: " + localSaveError.message
+          : " Your score is saved only in this browser.";
+        setStatus(error.message + localMessage, "error");
+        if (!localSaveError) renderScores(localScores);
+        overlayCopy.textContent = "You scored " + score.toLocaleString() + ", but the shared leaderboard could not save the run.";
       }
-    }
-
-    function selectPlayer(playerName) {
-      if (running) {
-        running = false;
-        overlay.hidden = false;
-        overlayTitle.textContent = "Race paused";
-        overlayCopy.textContent = "Choose a player, then start a fresh run.";
-        startButton.textContent = "Start driving";
-      }
-      activePlayer = playerName;
-      const firstName = playerName.split(" ")[0];
-      document.getElementById("active-player").textContent = firstName;
-      document.getElementById("score-title").textContent = firstName + "'s scores";
-      document.getElementById("player-scores").setAttribute("aria-labelledby", playerName === "Advaith" ? "tab-advaith" : "tab-abhay");
-      tabs.forEach((tab) => {
-        const selected = tab.dataset.player === playerName;
-        tab.setAttribute("aria-selected", String(selected));
-        tab.tabIndex = selected ? 0 : -1;
-      });
-      loadScores();
     }
 
     document.getElementById("leaderboard-mode").textContent = databaseConfigured() ? "Shared scores" : "Saved on this device";
-    startButton.addEventListener("click", startGame);
-    tabs.forEach((tab) => {
-      tab.addEventListener("click", () => selectPlayer(tab.dataset.player));
-      tab.addEventListener("keydown", (event) => {
-        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-          event.preventDefault();
-          const next = tabs.find((candidate) => candidate !== tab);
-          next.focus();
-          selectPlayer(next.dataset.player);
-        }
-      });
+    playerForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (running) {
+        playerNameInput.value = activePlayer;
+        setPlayerStatus("Finish this race before changing your driver name.", "error");
+        return;
+      }
+      const name = playerNameInput.value.trim().replace(/\s+/g, " ");
+      if (!name || name.length > 20 || /[\u0000-\u001f\u007f]/.test(name)) {
+        setPlayerStatus("Enter a name between 1 and 20 characters.", "error");
+        playerNameInput.focus();
+        return;
+      }
+      activePlayer = name;
+      document.getElementById("active-player").textContent = activePlayer;
+      try {
+        localStorage.setItem(PLAYER_NAME_KEY, activePlayer);
+        setPlayerStatus("Ready, " + activePlayer + "! Your name is saved on this browser.", "");
+      } catch (error) {
+        setPlayerStatus("Name selected for this session, but could not be remembered: " + error.message, "error");
+      }
     });
+    startButton.addEventListener("click", startGame);
 
     document.addEventListener("keydown", (event) => {
       if (event.key === "ArrowLeft" || event.key.toLowerCase() === "a") {
@@ -758,8 +833,18 @@
       });
     });
 
+    if (activePlayer) {
+      playerNameInput.value = activePlayer;
+      document.getElementById("active-player").textContent = activePlayer;
+      setPlayerStatus("Welcome back, " + activePlayer + ". Your name is saved on this browser.", "");
+    } else if (playerNameLoadError) {
+      setPlayerStatus("Could not restore a saved name: " + playerNameLoadError, "error");
+    } else {
+      document.getElementById("active-player").textContent = "Choose a name";
+    }
+
     paint(0);
-    selectPlayer(activePlayer);
+    loadScores();
   </script>
 </body>
 </html>
