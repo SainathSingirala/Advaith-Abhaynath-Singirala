@@ -13,4 +13,4 @@ If Supabase was set up before zero-score entries were added, run the updated `su
 Leaderboard names and scores are public. Anonymous score submissions are suitable for a casual competition, not a cheat-proof tournament.
 
 ## Play on a phone
-Open the public arcade at <https://sainathsingirala.github.io/Advaith-Abhaynath-Singirala/>. Choose a driver name, tap **Save name**, and use the on-screen arrows to steer. Scores from the shared leaderboard are public. Anonymous scores are suitable for a casual competition, not a cheat-proof tournament.
+Open the public arcade at <https://sainathsingirala.github.io/Advaith-Abhaynath-Singirala/>. Choose a driver name, tap **Save name**, and swipe left or right across the road or use the on-screen arrows to steer. Scores from the shared leaderboard are public. Anonymous scores are suitable for a casual competition, not a cheat-proof tournament.

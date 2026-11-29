@@ -391,10 +391,10 @@
           <span class="game-tag">Car game · 01</span>
         </div>
         <div class="game-stage">
-          <canvas id="game" width="520" height="600" aria-label="Car game. Use the left and right arrow keys to dodge traffic."></canvas>
+          <canvas id="game" width="520" height="600" aria-label="Car game. Swipe left or right, or use the arrow keys to dodge traffic."></canvas>
           <div class="game-overlay" id="game-overlay">
             <div class="overlay-title" id="overlay-title">Ready, driver?</div>
-            <p class="overlay-copy" id="overlay-copy">Enter your name above, then dodge traffic using ← → or A / D. On a phone, use the steering buttons.</p>
+            <p class="overlay-copy" id="overlay-copy">Enter your name above, then dodge traffic using ← → or A / D. On a phone, swipe across the road or use the steering buttons.</p>
             <button class="primary-button" id="start-button" type="button">Start driving</button>
           </div>
         </div>
@@ -838,6 +838,26 @@
     document.querySelectorAll(".touch-control").forEach((button) => {
       const direction = Number(button.dataset.direction);
       button.addEventListener("click", () => steerBy(direction));
+    });
+
+    let touchSwipeStartX = null;
+    let touchSwipePointerId = null;
+    canvas.addEventListener("pointerdown", (event) => {
+      if (!running || event.pointerType === "mouse" || touchSwipePointerId !== null) return;
+      touchSwipePointerId = event.pointerId;
+      touchSwipeStartX = event.clientX;
+      canvas.setPointerCapture(event.pointerId);
+    });
+    canvas.addEventListener("pointerup", (event) => {
+      if (event.pointerId !== touchSwipePointerId || touchSwipeStartX === null) return;
+      const swipeDistance = event.clientX - touchSwipeStartX;
+      if (Math.abs(swipeDistance) >= 36) steerBy(swipeDistance < 0 ? -1 : 1);
+      touchSwipeStartX = null;
+      touchSwipePointerId = null;
+    });
+    canvas.addEventListener("pointercancel", () => {
+      touchSwipeStartX = null;
+      touchSwipePointerId = null;
     });
 
     document.getElementById("active-player").textContent = "Choose a name";
