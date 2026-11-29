@@ -757,11 +757,10 @@
     });
     startButton.addEventListener("click", startGame);
 
+    const textEntrySelector = "input, textarea, select, [contenteditable]:not([contenteditable='false'])";
+    const isTextEntry = (element) => element instanceof Element && element.closest(textEntrySelector);
     document.addEventListener("keydown", (event) => {
-      const target = event.target;
-      const isTextEntry = target instanceof Element
-        && target.closest("input, textarea, select, [contenteditable='true']");
-      if (event.repeat || event.isComposing || isTextEntry) return;
+      if (event.repeat || event.isComposing || isTextEntry(event.target) || isTextEntry(document.activeElement)) return;
       if (event.key === "ArrowLeft" || event.key.toLowerCase() === "a") {
         event.preventDefault();
         steerBy(-1);
