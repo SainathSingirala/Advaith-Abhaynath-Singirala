@@ -514,7 +514,15 @@
         const date = document.createElement("span");
         date.className = "score-date";
         const parsedDate = new Date(entry.created_at);
-        date.textContent = Number.isNaN(parsedDate.getTime()) ? "" : parsedDate.toLocaleDateString();
+        date.textContent = Number.isNaN(parsedDate.getTime())
+          ? ""
+          : parsedDate.toLocaleString(undefined, {
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+            hour: "numeric",
+            minute: "2-digit"
+          });
         details.append(name, date);
         const value = document.createElement("span");
         value.className = "score-value";

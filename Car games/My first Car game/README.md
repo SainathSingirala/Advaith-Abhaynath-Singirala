@@ -5,6 +5,7 @@ A mobile-friendly car game for Advaith, Abhay, and friends. Each visitor enters 
 ## Shared leaderboard
 
 The live arcade uses Supabase to share the top 10 scores across visitors. Saving a new driver name adds a zero-score entry; their best score is shown with their name after they play. If that entry is below the global top 10, it is still shown to that driver. Each submitted score includes the player's display name. The project URL and browser-safe publishable key are configured in `index.html`.
+Top-score entries show the date and time in each visitor's local time zone.
 
 The public key is intended for browser use. Never put a `service_role` or secret key in this website. To set up another project, create one at [Supabase](https://supabase.com/) and run `supabase-setup.sql` in its SQL Editor. The SQL enables row-level security and allows anonymous visitors to read and submit scores for the `car-dash` game.
 
