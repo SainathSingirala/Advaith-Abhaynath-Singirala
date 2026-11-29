@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101523">
+  <meta name="description" content="Play Neon Highway at the Singirala Brothers Arcade. Pick Advaith or Abhay and compete for the high score.">
+  <meta property="og:title" content="The Singirala Brothers Arcade">
+  <meta property="og:description" content="Two brothers. One arcade. Who takes the high score?">
+  <title>The Singirala Brothers Arcade</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f5f7ff;
+      --muted: #9da8be;
+      --panel: rgba(25, 34, 52, .88);
+      --line: rgba(185, 202, 235, .14);
+      --blue: #70dcff;
+      --violet: #a894ff;
+      --green: #88f0c1;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 12% 8%, rgba(87, 110, 211, .2), transparent 34rem),
+        radial-gradient(ellipse at 88% 40%, rgba(20, 171, 183, .12), transparent 32rem),
+        #101523;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    button { font: inherit; }
+
+    .shell { width: min(1120px, calc(100% - 36px)); margin: 0 auto; }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 26px 0;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      display: grid;
+      width: 44px;
+      height: 44px;
+      place-items: center;
+      border: 1px solid rgba(112, 220, 255, .4);
+      border-radius: 14px;
+      color: var(--blue);
+      background: rgba(112, 220, 255, .1);
+      font-size: 23px;
+    }
+    .brand-name { font-size: 14px; font-weight: 800; letter-spacing: .02em; }
+    .brand-kicker, .eyebrow {
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+    .brand-kicker { margin-top: 3px; }
+
+    .online-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: #c4cee0;
+      font-size: 12px;
+    }
+    .online-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 12px rgba(136, 240, 193, .75);
+    }
+
+    .hero { padding: 38px 0 25px; text-align: center; }
+    .hero .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border: 1px solid rgba(112, 220, 255, .22);
+      border-radius: 999px;
+      color: var(--blue);
+      background: rgba(112, 220, 255, .055);
+    }
+    .hero .eyebrow::before {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px rgba(136, 240, 193, .8);
+      content: "";
+    }
+    h1 {
+      margin: 12px 0 10px;
+      font-size: clamp(38px, 7vw, 66px);
+      line-height: 1.07;
+      letter-spacing: -.055em;
+    }
+    .versus {
+      color: #78859d;
+      font-size: .38em;
+      letter-spacing: .08em;
+      vertical-align: .28em;
+      -webkit-text-fill-color: #78859d;
+    }
+    h1 span {
+      color: transparent;
+      background: linear-gradient(95deg, var(--blue), #b3a5ff 75%);
+      background-clip: text;
+      -webkit-background-clip: text;
+    }
+    .hero p { margin: 0; color: var(--muted); font-size: 15px; }
+
+    .player-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 26px auto 22px;
+    }
+    .player-tab {
+      padding: 11px 18px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: #b6c0d3;
+      background: rgba(255, 255, 255, .025);
+      cursor: pointer;
+      transition: border-color .2s, color .2s, background .2s, transform .2s;
+    }
+    .player-tab:hover { transform: translateY(-1px); }
+    .player-tab[aria-selected="true"] {
+      border-color: rgba(112, 220, 255, .55);
+      color: var(--ink);
+      background: rgba(112, 220, 255, .11);
+      box-shadow: 0 0 22px rgba(112, 220, 255, .08);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(260px, .8fr);
+      gap: 18px;
+      align-items: stretch;
+      padding-bottom: 48px;
+    }
+    .panel {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--panel);
+      box-shadow: 0 22px 65px rgba(0, 0, 0, .2);
+      backdrop-filter: blur(14px);
+    }
+    .game-panel { padding: 18px; }
+    .panel-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    h2 { margin: 0; font-size: 16px; letter-spacing: -.01em; }
+    .game-tag {
+      padding: 6px 9px;
+      border: 1px solid rgba(168, 148, 255, .28);
+      border-radius: 999px;
+      color: #c1b6ff;
+      background: rgba(168, 148, 255, .08);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .game-stage {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      border: 1px solid rgba(255, 255, 255, .09);
+      border-radius: 15px;
+      background: #10141d;
+    }
+    canvas { display: block; width: 100%; height: auto; touch-action: none; }
+    .game-overlay {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-content: center;
+      gap: 9px;
+      padding: 24px;
+      text-align: center;
+      background: linear-gradient(0deg, rgba(10, 14, 22, .82), rgba(10, 14, 22, .32));
+    }
+    .game-overlay[hidden] { display: none; }
+    .overlay-title { font-size: clamp(23px, 5vw, 34px); font-weight: 900; letter-spacing: -.04em; }
+    .overlay-copy { max-width: 290px; margin: 0 auto; color: #c0c9d9; font-size: 13px; line-height: 1.5; }
+    .primary-button {
+      justify-self: center;
+      margin-top: 8px;
+      padding: 11px 19px;
+      border: 0;
+      border-radius: 11px;
+      color: #101523;
+      background: linear-gradient(100deg, var(--blue), #a7f0e2);
+      box-shadow: 0 8px 24px rgba(112, 220, 255, .2);
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .primary-button:hover { filter: brightness(1.08); }
+    .game-footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      max-width: 520px;
+      margin: 14px auto 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .game-footer strong { color: var(--ink); font-size: 15px; }
+    .touch-controls { display: none; gap: 12px; justify-content: center; margin-top: 12px; }
+    .touch-control {
+      width: 70px;
+      height: 46px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: var(--ink);
+      background: rgba(255, 255, 255, .06);
+      font-size: 20px;
+      touch-action: none;
+    }
+
+    .side-column { display: grid; grid-template-rows: auto 1fr; gap: 18px; }
+    .scores-panel, .future-panel { padding: 20px; }
+    .score-caption { margin: 5px 0 16px; color: var(--muted); font-size: 12px; }
+    .score-status {
+      min-height: 34px;
+      margin: 10px 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .score-status.error { color: #ff9a9a; }
+    .score-status.success { color: var(--green); }
+    .score-list { display: grid; gap: 8px; padding: 0; margin: 0; list-style: none; }
+    .score-row {
+      display: grid;
+      grid-template-columns: 30px 1fr auto;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border: 1px solid rgba(185, 202, 235, .09);
+      border-radius: 11px;
+      background: rgba(255, 255, 255, .025);
+    }
+    .score-rank { color: #8794ab; font-size: 11px; font-weight: 800; }
+    .score-date { color: var(--muted); font-size: 10px; }
+    .score-value { color: var(--blue); font-size: 14px; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .empty-score {
+      padding: 18px 10px;
+      border: 1px dashed rgba(185, 202, 235, .18);
+      border-radius: 11px;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+    .future-panel { display: flex; flex-direction: column; }
+    .future-panel .score-caption { margin-bottom: 13px; }
+    .coming-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px;
+      border: 1px dashed rgba(185, 202, 235, .18);
+      border-radius: 13px;
+      background: rgba(255, 255, 255, .02);
+    }
+    .coming-icon {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border-radius: 11px;
+      color: #c1b6ff;
+      background: rgba(168, 148, 255, .12);
+      font-size: 18px;
+    }
+    .coming-title { font-size: 12px; font-weight: 800; }
+    .coming-subtitle { margin-top: 4px; color: var(--muted); font-size: 11px; }
+    .future-note { margin: auto 0 0; padding-top: 16px; color: #7f8aa0; font-size: 11px; line-height: 1.5; }
+    footer { padding: 0 0 25px; color: #758198; font-size: 11px; text-align: center; }
+
+    @media (max-width: 760px) {
+      .layout { grid-template-columns: 1fr; }
+      .side-column { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+      .future-note { margin-top: 18px; }
+    }
+    @media (max-width: 520px) {
+      .shell { width: min(100% - 24px, 500px); }
+      header { padding: 18px 0; }
+      .online-badge { font-size: 0; padding: 10px; }
+      .online-dot { width: 8px; height: 8px; }
+      .hero { padding: 28px 0 13px; }
+      .hero p { font-size: 13px; }
+      .player-tabs { gap: 7px; margin: 21px auto 17px; }
+      .player-tab { padding: 10px 11px; font-size: 12px; }
+      .game-panel { padding: 12px; }
+      .side-column { grid-template-columns: 1fr; }
+      .touch-controls { display: flex; }
+      footer { line-height: 1.6; }
+    }
+  </style>
+</head>
+<body>
+  <header class="shell">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">⌁</div>
+      <div>
+        <div class="brand-name">SINGIRALA BROTHERS</div>
+        <div class="brand-kicker">The family arcade</div>
+      </div>
+    </div>
+    <div class="online-badge"><span class="online-dot" aria-hidden="true"></span><span id="leaderboard-mode">Saved on this device</span></div>
+  </header>
+
+  <main class="shell">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="eyebrow">The Singirala Brothers Arcade</div>
+      <h1 id="page-title"><span>Advaith <b class="versus">VS</b> Abhay</span></h1>
+      <p>Two brothers. One arcade. Who takes the high score?</p>
+    </section>
+
+    <div class="player-tabs" role="tablist" aria-label="Choose a player">
+      <button class="player-tab" id="tab-advaith" role="tab" aria-selected="true" aria-controls="player-scores" data-player="Advaith">Advaith</button>
+      <button class="player-tab" id="tab-abhay" role="tab" aria-selected="false" aria-controls="player-scores" data-player="Abhay">Abhay</button>
+    </div>
+
+    <section class="layout" aria-label="Arcade games and scores">
+      <article class="panel game-panel">
+        <div class="panel-heading">
+          <h2>Neon Highway</h2>
+          <span class="game-tag">Car game · 01</span>
+        </div>
+        <div class="game-stage">
+          <canvas id="game" width="520" height="600" aria-label="Car game. Use the left and right arrow keys to dodge traffic."></canvas>
+          <div class="game-overlay" id="game-overlay">
+            <div class="overlay-title" id="overlay-title">Ready, driver?</div>
+            <p class="overlay-copy" id="overlay-copy">Dodge the traffic for as long as you can. Use ← → or A / D to steer.</p>
+            <button class="primary-button" id="start-button" type="button">Start driving</button>
+          </div>
+        </div>
+        <div class="game-footer">
+          <span>Driver <strong id="active-player">Advaith</strong></span>
+          <span>Run score <strong id="run-score">0</strong></span>
+        </div>
+        <div class="touch-controls" aria-label="Touch driving controls">
+          <button class="touch-control" type="button" data-direction="-1" aria-label="Steer left">←</button>
+          <button class="touch-control" type="button" data-direction="1" aria-label="Steer right">→</button>
+        </div>
+      </article>
+
+      <div class="side-column">
+        <section class="panel scores-panel" id="player-scores" role="tabpanel" aria-labelledby="tab-advaith">
+          <div class="eyebrow">Hall of fame</div>
+          <h2 id="score-title" style="margin-top:7px">Advaith's scores</h2>
+          <p class="score-caption">Neon Highway · top runs submitted for this player</p>
+          <div class="score-status" id="score-status" aria-live="polite">Scores save on this device. Set up shared scores to sync with other visitors.</div>
+          <ol class="score-list" id="score-list"></ol>
+        </section>
+
+        <section class="panel future-panel">
+          <div class="eyebrow">The arcade is growing</div>
+          <h2 style="margin-top:7px">More games</h2>
+          <p class="score-caption">A new challenge for each player is on the way.</p>
+          <div class="coming-card">
+            <div class="coming-icon" aria-hidden="true">✦</div>
+            <div>
+              <div class="coming-title">Next game coming soon</div>
+              <div class="coming-subtitle">New games &amp; scoreboards can be added here</div>
+            </div>
+          </div>
+          <p class="future-note">Every game can have its own scores for Advaith and Abhay.</p>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="shell">Built for the Singirala brothers · Keep playing, keep improving.</footer>
+
+  <script>
+    // Replace these with the Project URL and anon/public key from your Supabase project.
+    const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+    const GAME_ID = "car-dash";
+    const LOCAL_SCORE_KEY = "singiralaArcadeScores";
+
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+    const overlay = document.getElementById("game-overlay");
+    const overlayTitle = document.getElementById("overlay-title");
+    const overlayCopy = document.getElementById("overlay-copy");
+    const startButton = document.getElementById("start-button");
+    const scoreStatus = document.getElementById("score-status");
+    const scoreList = document.getElementById("score-list");
+    const runScore = document.getElementById("run-score");
+    const tabs = Array.from(document.querySelectorAll(".player-tab"));
+
+    let activePlayer = "Advaith";
+    let running = false;
+    let playerLane = 1;
+    let traffic = [];
+    let lastFrame = 0;
+    let elapsed = 0;
+    let spawnTimer = 0;
+    let passedCars = 0;
+    let steer = 0;
+    let scoreWasSubmitted = false;
+
+    const laneCenters = [130, 260, 390];
+    const playerY = 480;
+    const carColors = ["#ff758f", "#ffcb70", "#a893ff", "#72d6cf"];
+
+    function databaseConfigured() {
+      return SUPABASE_URL.startsWith("https://")
+        && !SUPABASE_URL.includes("YOUR_")
+        && SUPABASE_ANON_KEY.length > 20
+        && !SUPABASE_ANON_KEY.includes("YOUR_");
+    }
+
+    function setStatus(message, kind) {
+      scoreStatus.textContent = message;
+      scoreStatus.className = "score-status" + (kind ? " " + kind : "");
+    }
+
+    function renderScores(scores) {
+      scoreList.replaceChildren();
+      if (scores.length === 0) {
+        const empty = document.createElement("li");
+        empty.className = "empty-score";
+        empty.textContent = "No runs yet. Set the first high score!";
+        scoreList.append(empty);
+        return;
+      }
+      scores.forEach((entry, index) => {
+        const row = document.createElement("li");
+        row.className = "score-row";
+        const rank = document.createElement("span");
+        rank.className = "score-rank";
+        rank.textContent = String(index + 1).padStart(2, "0");
+        const date = document.createElement("span");
+        date.className = "score-date";
+        const parsedDate = new Date(entry.created_at);
+        date.textContent = Number.isNaN(parsedDate.getTime()) ? "Neon Highway" : parsedDate.toLocaleDateString();
+        const value = document.createElement("span");
+        value.className = "score-value";
+        value.textContent = Number(entry.score).toLocaleString();
+        row.append(rank, date, value);
+        scoreList.append(row);
+      });
+    }
+
+    function drawCar(x, y, color, isPlayer) {
+      const width = isPlayer ? 46 : 43;
+      const height = isPlayer ? 76 : 72;
+      ctx.save();
+      ctx.translate(x - width / 2, y - height / 2);
+      ctx.fillStyle = "rgba(0, 0, 0, .32)";
+      ctx.beginPath();
+      ctx.roundRect(3, 5, width, height, 12);
+      ctx.fill();
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.roundRect(0, 0, width, height, 12);
+      ctx.fill();
+      ctx.fillStyle = isPlayer ? "#dff9ff" : "rgba(255,255,255,.55)";
+      ctx.beginPath();
+      ctx.roundRect(7, 12, width - 14, 23, 7);
+      ctx.fill();
+      ctx.fillStyle = isPlayer ? "#173040" : "rgba(20,25,34,.72)";
+      ctx.beginPath();
+      ctx.roundRect(8, 41, width - 16, 16, 5);
+      ctx.fill();
+      ctx.fillStyle = isPlayer ? "#fff5b0" : "#ffeff0";
+      ctx.fillRect(5, 5, 8, 4);
+      ctx.fillRect(width - 13, 5, 8, 4);
+      ctx.fillStyle = "#18202c";
+      ctx.fillRect(-3, 15, 4, 17);
+      ctx.fillRect(width - 1, 15, 4, 17);
+      ctx.fillRect(-3, 48, 4, 15);
+      ctx.fillRect(width - 1, 48, 4, 15);
+      ctx.restore();
+    }
+
+    function drawRoad(timestamp) {
+      const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      gradient.addColorStop(0, "#202735");
+      gradient.addColorStop(1, "#171d29");
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "rgba(112, 220, 255, .08)";
+      ctx.fillRect(49, 0, 4, canvas.height);
+      ctx.fillRect(canvas.width - 53, 0, 4, canvas.height);
+      ctx.fillStyle = "#252c39";
+      ctx.fillRect(56, 0, canvas.width - 112, canvas.height);
+      ctx.strokeStyle = "rgba(198, 211, 235, .28)";
+      ctx.lineWidth = 3;
+      ctx.setLineDash([25, 24]);
+      ctx.lineDashOffset = -(timestamp / 25) % 49;
+      ctx.beginPath();
+      ctx.moveTo(195, 0);
+      ctx.lineTo(195, canvas.height);
+      ctx.moveTo(325, 0);
+      ctx.lineTo(325, canvas.height);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "rgba(255,255,255,.06)";
+      for (let y = -40; y < canvas.height; y += 80) {
+        const stripeY = (y + (timestamp / 8) % 80) % (canvas.height + 80) - 40;
+        ctx.fillRect(68, stripeY, 8, 25);
+        ctx.fillRect(canvas.width - 76, stripeY, 8, 25);
+      }
+    }
+
+    function paint(timestamp) {
+      drawRoad(timestamp);
+      traffic.forEach((car) => drawCar(laneCenters[car.lane], car.y, car.color, false));
+      drawCar(laneCenters[playerLane], playerY, "#70dcff", true);
+    }
+
+    function startGame() {
+      running = true;
+      playerLane = 1;
+      traffic = [];
+      elapsed = 0;
+      spawnTimer = 0;
+      passedCars = 0;
+      lastFrame = 0;
+      steer = 0;
+      scoreWasSubmitted = false;
+      runScore.textContent = "0";
+      overlay.hidden = true;
+      requestAnimationFrame(gameFrame);
+    }
+
+    function endGame() {
+      running = false;
+      const finalScore = Math.floor(elapsed * 10 + passedCars * 25);
+      runScore.textContent = finalScore.toLocaleString();
+      overlayTitle.textContent = "Nice driving!";
+      overlayCopy.textContent = "You scored " + finalScore.toLocaleString() + ". Your run is being added to " + activePlayer + "'s shared scores.";
+      startButton.textContent = "Race again";
+      overlay.hidden = false;
+      if (finalScore > 0 && !scoreWasSubmitted) {
+        scoreWasSubmitted = true;
+        submitScore(finalScore);
+      }
+    }
+
+    function gameFrame(timestamp) {
+      if (!running) return;
+      const delta = Math.min((timestamp - (lastFrame || timestamp)) / 1000, 0.05);
+      lastFrame = timestamp;
+      elapsed += delta;
+      spawnTimer += delta;
+      if (steer && Math.random() < delta * 8) {
+        playerLane = Math.max(0, Math.min(2, playerLane + steer));
+      }
+      if (spawnTimer > Math.max(.42, .95 - elapsed * .012)) {
+        spawnTimer = 0;
+        let lane = Math.floor(Math.random() * 3);
+        if (traffic.length && traffic[traffic.length - 1].lane === lane && Math.random() < .6) {
+          lane = (lane + 1 + Math.floor(Math.random() * 2)) % 3;
+        }
+        traffic.push({ lane: lane, y: -50, color: carColors[Math.floor(Math.random() * carColors.length)] });
+      }
+      const speed = 280 + Math.min(elapsed * 7, 190);
+      traffic.forEach((car) => { car.y += speed * delta; });
+      const remaining = [];
+      for (const car of traffic) {
+        if (car.y > canvas.height + 50) {
+          passedCars += 1;
+        } else {
+          remaining.push(car);
+        }
+      }
+      traffic = remaining;
+      const hit = traffic.some((car) => car.lane === playerLane && Math.abs(car.y - playerY) < 62);
+      runScore.textContent = Math.floor(elapsed * 10 + passedCars * 25).toLocaleString();
+      paint(timestamp);
+      if (hit) {
+        endGame();
+        return;
+      }
+      requestAnimationFrame(gameFrame);
+    }
+
+    function steerBy(amount) {
+      if (running) playerLane = Math.max(0, Math.min(2, playerLane + amount));
+    }
+
+    async function loadScores() {
+      scoreList.replaceChildren();
+      if (!databaseConfigured()) {
+        try {
+          const stored = JSON.parse(localStorage.getItem(LOCAL_SCORE_KEY) || "[]");
+          if (!Array.isArray(stored)) throw new Error("Saved scores are in an invalid format.");
+          const scores = stored
+            .filter((entry) => entry.player_name === activePlayer && entry.game === GAME_ID && Number.isInteger(entry.score))
+            .sort((a, b) => b.score - a.score || new Date(a.created_at).getTime() - new Date(b.created_at).getTime())
+            .slice(0, 10);
+          renderScores(scores);
+          setStatus("Saved on this browser · " + activePlayer + ". Set up Supabase to share scores with other visitors.", "success");
+        } catch (error) {
+          setStatus("Could not load saved scores: " + error.message, "error");
+        }
+        return;
+      }
+      setStatus("Loading shared scores…", "");
+      const params = new URLSearchParams({
+        select: "player_name,score,created_at",
+        game: "eq." + GAME_ID,
+        player_name: "eq." + activePlayer,
+        order: "score.desc,created_at.asc",
+        limit: "10"
+      });
+      try {
+        const response = await fetch(SUPABASE_URL.replace(/\/$/, "") + "/rest/v1/game_scores?" + params, {
+          headers: {
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: "Bearer " + SUPABASE_ANON_KEY
+          }
+        });
+        if (!response.ok) throw new Error("Scoreboard request failed (" + response.status + ").");
+        const scores = await response.json();
+        if (!Array.isArray(scores)) throw new Error("The scoreboard returned an unexpected response.");
+        renderScores(scores);
+        setStatus("Shared scores · " + activePlayer, "success");
+      } catch (error) {
+        setStatus(error.message + " Check the Supabase setup and network connection.", "error");
+      }
+    }
+
+    async function submitScore(score) {
+      if (!databaseConfigured()) {
+        try {
+          const stored = JSON.parse(localStorage.getItem(LOCAL_SCORE_KEY) || "[]");
+          if (!Array.isArray(stored)) throw new Error("Saved scores are in an invalid format.");
+          stored.push({
+            player_name: activePlayer,
+            game: GAME_ID,
+            score: score,
+            created_at: new Date().toISOString()
+          });
+          stored.sort((a, b) => b.score - a.score || new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
+          localStorage.setItem(LOCAL_SCORE_KEY, JSON.stringify(stored.slice(0, 1000)));
+          setStatus("Score saved on this browser for " + activePlayer + ".", "success");
+          overlayCopy.textContent = "You scored " + score.toLocaleString() + ". This score is saved on this browser; connect Supabase to share it with other visitors.";
+          renderScores(stored.filter((entry) => entry.player_name === activePlayer && entry.game === GAME_ID).slice(0, 10));
+        } catch (error) {
+          setStatus("Could not save your score on this browser: " + error.message, "error");
+          overlayCopy.textContent = "You scored " + score.toLocaleString() + ", but the browser could not save it.";
+        }
+        return;
+      }
+      setStatus("Submitting your run…", "");
+      try {
+        const response = await fetch(SUPABASE_URL.replace(/\/$/, "") + "/rest/v1/game_scores", {
+          method: "POST",
+          headers: {
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: "Bearer " + SUPABASE_ANON_KEY,
+            "Content-Type": "application/json",
+            Prefer: "return=minimal"
+          },
+          body: JSON.stringify({ player_name: activePlayer, game: GAME_ID, score: score })
+        });
+        if (!response.ok) {
+          const detail = await response.text();
+          throw new Error("Could not save score (" + response.status + "). " + detail.slice(0, 180));
+        }
+        setStatus("Score saved to " + activePlayer + "'s shared leaderboard.", "success");
+        loadScores();
+      } catch (error) {
+        setStatus(error.message + " Your run is visible above but was not saved.", "error");
+      }
+    }
+
+    function selectPlayer(playerName) {
+      if (running) {
+        running = false;
+        overlay.hidden = false;
+        overlayTitle.textContent = "Race paused";
+        overlayCopy.textContent = "Choose a player, then start a fresh run.";
+        startButton.textContent = "Start driving";
+      }
+      activePlayer = playerName;
+      const firstName = playerName.split(" ")[0];
+      document.getElementById("active-player").textContent = firstName;
+      document.getElementById("score-title").textContent = firstName + "'s scores";
+      document.getElementById("player-scores").setAttribute("aria-labelledby", playerName === "Advaith" ? "tab-advaith" : "tab-abhay");
+      tabs.forEach((tab) => {
+        const selected = tab.dataset.player === playerName;
+        tab.setAttribute("aria-selected", String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+      });
+      loadScores();
+    }
+
+    document.getElementById("leaderboard-mode").textContent = databaseConfigured() ? "Shared scores" : "Saved on this device";
+    startButton.addEventListener("click", startGame);
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => selectPlayer(tab.dataset.player));
+      tab.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          event.preventDefault();
+          const next = tabs.find((candidate) => candidate !== tab);
+          next.focus();
+          selectPlayer(next.dataset.player);
+        }
+      });
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft" || event.key.toLowerCase() === "a") {
+        event.preventDefault();
+        steerBy(-1);
+      } else if (event.key === "ArrowRight" || event.key.toLowerCase() === "d") {
+        event.preventDefault();
+        steerBy(1);
+      }
+    });
+    document.addEventListener("keyup", (event) => {
+      if (event.key.toLowerCase() === "a" || event.key.toLowerCase() === "d") steer = 0;
+    });
+    document.querySelectorAll(".touch-control").forEach((button) => {
+      const direction = Number(button.dataset.direction);
+      button.addEventListener("pointerdown", (event) => {
+        event.preventDefault();
+        steer = direction;
+        steerBy(direction);
+      });
+      ["pointerup", "pointercancel", "pointerleave"].forEach((eventName) => {
+        button.addEventListener(eventName, () => { steer = 0; });
+      });
+    });
+
+    paint(0);
+    selectPlayer(activePlayer);
+  </script>
+</body>
+</html>
